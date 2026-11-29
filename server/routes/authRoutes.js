@@ -111,14 +111,13 @@ router.post('/forgot-password', async (req, res, next) => {
       return res.status(400).json({ message: 'Please enter a valid email address' });
     }
 
-    const genericMsg = {
-      message: 'If an account with that email exists, a 6-digit reset code has been sent.',
-    };
-
     const [rows] = await pool.query('SELECT id, email, is_blocked FROM users WHERE email = ?', [email]);
     const user = rows[0];
-    if (!user || user.is_blocked) {
-      return res.json(genericMsg);
+    if (!user) {
+      return res.status(404).json({ message: 'No account found with that email address' });
+    }
+    if (user.is_blocked) {
+      return res.status(403).json({ message: 'Your account has been suspended by an admin' });
     }
 
     const code = String(crypto.randomInt(100000, 999999));
@@ -131,7 +130,9 @@ router.post('/forgot-password', async (req, res, next) => {
     );
 
     await sendPasswordResetEmail(user.email, code);
-    res.json(genericMsg);
+    res.json({
+      message: 'A 6-digit reset code has been sent to your email.',
+    });
   } catch (err) {
     next(err);
   }

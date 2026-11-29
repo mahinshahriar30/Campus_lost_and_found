@@ -33,7 +33,7 @@ export default function ForgotPassword() {
     try {
       const { data } = await api.post('/auth/forgot-password', { email: cleanEmail })
       setEmail(cleanEmail)
-      setInfoMessage(data.message || 'If an account exists, a 6-digit reset code has been sent.')
+      setInfoMessage(data.message || 'A 6-digit reset code has been sent to your email.')
       setStep('reset')
     } catch (err) {
       setError(getErrorMessage(err, t))
@@ -89,7 +89,7 @@ export default function ForgotPassword() {
         Reset Password
       </h1>
       <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-        {step === 'request' && 'Enter your account email to receive a 6-digit reset code.'}
+        {step === 'request' && 'Enter your registered account email to receive a 6-digit reset code.'}
         {step === 'reset' && `Enter the 6-digit code sent to ${email} and choose a new password.`}
         {step === 'done' && 'Your password has been updated.'}
       </p>
